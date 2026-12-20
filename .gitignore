@@ -1,0 +1,23 @@
+# Node and local build tools
+node_modules/
+.npm/
+*.log
+*.tsbuildinfo
+.eslintcache
+.cache/
+coverage/
+.nyc_output/
+build/
+*.tgz
+
+# Local credentials and scanner output
+.env
+.env.*
+!.env.example
+.scannerwork/
+.sonarqube/
+report-task.txt
+sonar-results.json
+sonar-results*.zip
+
+# The action bundle in dist/ and sanitized fixtures belong in Git.
