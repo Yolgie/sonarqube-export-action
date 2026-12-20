@@ -1,0 +1,89 @@
+{
+  "project": "example_demo",
+  "analysisId": "00000000-0000-4000-8000-000000000002",
+  "pullRequest": "7",
+  "qualityGate": {
+    "status": "OK",
+    "conditions": [
+      {
+        "status": "OK",
+        "metricKey": "new_reliability_rating",
+        "comparator": "GT",
+        "periodIndex": 1,
+        "errorThreshold": "1",
+        "actualValue": "1"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_security_rating",
+        "comparator": "GT",
+        "periodIndex": 1,
+        "errorThreshold": "1",
+        "actualValue": "1"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_maintainability_rating",
+        "comparator": "GT",
+        "periodIndex": 1,
+        "errorThreshold": "1",
+        "actualValue": "1"
+      },
+      {
+        "status": "OK",
+        "metricKey": "new_security_hotspots_reviewed",
+        "comparator": "LT",
+        "periodIndex": 1,
+        "errorThreshold": "100",
+        "actualValue": "100.0"
+      }
+    ],
+    "periods": [],
+    "ignoredConditions": false
+  },
+  "measures": [
+    {
+      "metric": "new_security_hotspots",
+      "periods": [
+        {
+          "index": 1,
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "metric": "new_vulnerabilities",
+      "periods": [
+        {
+          "index": 1,
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "metric": "new_bugs",
+      "periods": [
+        {
+          "index": 1,
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    },
+    {
+      "metric": "new_code_smells",
+      "periods": [
+        {
+          "index": 1,
+          "value": "0",
+          "bestValue": true
+        }
+      ]
+    }
+  ],
+  "issues": [],
+  "hotspots": [],
+  "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+}
