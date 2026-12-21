@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "example_demo",
+  "projectUrl": "https://sonarcloud.io/project/overview?id=example_demo",
+  "taskId": "task-failed-gate",
+  "analysisId": "00000000-0000-4000-8000-000000000003",
+  "exportedAt": "2025-01-31T12:01:00Z",
+  "defaultBranch": "main",
+  "branch": "main",
+  "commit": "cccccccccccccccccccccccccccccccccccccccc",
+  "shaSource": "github.sha",
+  "checkoutSha": "cccccccccccccccccccccccccccccccccccccccc",
+  "observedRevision": "cccccccccccccccccccccccccccccccccccccccc",
+  "verificationMethod": "analysis-id",
+  "analysisDate": "2025-01-31T12:00:00Z",
+  "qualityGate": {
+    "status": "ERROR",
+    "conditions": [
+      {
+        "status": "ERROR",
+        "metricKey": "new_coverage",
+        "comparator": "LT",
+        "periodIndex": 1,
+        "errorThreshold": "80",
+        "actualValue": "26.3"
+      }
+    ],
+    "periods": [
+      {
+        "index": 1,
+        "mode": "days",
+        "date": "2025-01-01T00:00:00Z",
+        "parameter": "30"
+      }
+    ],
+    "ignoredConditions": false
+  },
+  "measures": [
+    {
+      "metric": "new_coverage",
+      "unit": "percent",
+      "periods": [
+        {
+          "index": 1,
+          "value": "26.3"
+        }
+      ]
+    }
+  ],
+  "issues": [],
+  "hotspots": [
+    {
+      "key": "hotspot-1",
+      "component": "example_demo:src/example.rs",
+      "message": "Review this example.",
+      "status": "TO_REVIEW",
+      "securityCategory": "others",
+      "vulnerabilityProbability": "LOW"
+    }
+  ],
+  "sections": {
+    "issues": {
+      "status": "complete",
+      "total": 0
+    },
+    "measures": {
+      "status": "complete",
+      "total": 1
+    },
+    "hotspots": {
+      "status": "complete",
+      "total": 1
+    }
+  }
+}

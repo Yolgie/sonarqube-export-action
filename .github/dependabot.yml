@@ -7,3 +7,10 @@ updates:
     groups:
       actions-patch-and-minor:
         update-types: [patch, minor]
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      npm-patch-and-minor:
+        update-types: [patch, minor]

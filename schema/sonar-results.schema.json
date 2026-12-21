@@ -1,0 +1,561 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://raw.githubusercontent.com/Yolgie/sonarqube-export-action/main/schema/sonar-results.schema.json",
+  "title": "SonarReport",
+  "description": "A public SonarQube Cloud EU export for one scanner task. The gate is analysis-specific. Measures and findings describe the verified current scope.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 400,
+      "pattern": "^[A-Za-z0-9_.:-]+$"
+    },
+    "projectUrl": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1200,
+      "pattern": "^https://sonarcloud\\.io/project/overview\\?id=[A-Za-z0-9_.:%-]+$"
+    },
+    "taskId": {
+      "$ref": "#/$defs/identifier"
+    },
+    "analysisId": {
+      "$ref": "#/$defs/identifier"
+    },
+    "exportedAt": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "defaultBranch": {
+      "$ref": "#/$defs/branchName"
+    },
+    "branch": {
+      "$ref": "#/$defs/branchName"
+    },
+    "pullRequest": {
+      "$ref": "#/$defs/prNumber"
+    },
+    "commit": {
+      "$ref": "#/$defs/sha"
+    },
+    "shaSource": {
+      "type": "string",
+      "enum": ["github.sha", "github.event.pull_request.head.sha"]
+    },
+    "checkoutSha": {
+      "$ref": "#/$defs/sha"
+    },
+    "observedRevision": {
+      "$ref": "#/$defs/sha"
+    },
+    "verificationMethod": {
+      "type": "string",
+      "enum": ["analysis-id", "pr-head-and-date"]
+    },
+    "analysisDate": {
+      "$ref": "#/$defs/timestamp"
+    },
+    "qualityGate": {
+      "$ref": "#/$defs/qualityGate"
+    },
+    "measures": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/measure"
+      }
+    },
+    "issues": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/issue"
+      }
+    },
+    "hotspots": {
+      "type": ["array", "null"],
+      "items": {
+        "$ref": "#/$defs/hotspot"
+      }
+    },
+    "sections": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "measures": {
+          "$ref": "#/$defs/complete"
+        },
+        "issues": {
+          "$ref": "#/$defs/complete"
+        },
+        "hotspots": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/complete"
+            },
+            {
+              "$ref": "#/$defs/unavailable"
+            }
+          ]
+        }
+      },
+      "required": ["measures", "issues", "hotspots"]
+    }
+  },
+  "required": [
+    "schemaVersion",
+    "project",
+    "projectUrl",
+    "taskId",
+    "analysisId",
+    "exportedAt",
+    "defaultBranch",
+    "commit",
+    "shaSource",
+    "verificationMethod",
+    "qualityGate",
+    "measures",
+    "issues",
+    "hotspots",
+    "sections"
+  ],
+  "oneOf": [
+    {
+      "required": ["branch"],
+      "properties": {
+        "shaSource": {
+          "const": "github.sha"
+        },
+        "verificationMethod": {
+          "const": "analysis-id"
+        },
+        "pullRequest": false,
+        "branch": {
+          "$ref": "#/$defs/branchName"
+        }
+      }
+    },
+    {
+      "required": ["pullRequest", "observedRevision"],
+      "properties": {
+        "shaSource": {
+          "const": "github.event.pull_request.head.sha"
+        },
+        "hotspots": {
+          "type": "null"
+        },
+        "branch": false,
+        "pullRequest": {
+          "$ref": "#/$defs/prNumber"
+        },
+        "observedRevision": {
+          "$ref": "#/$defs/sha"
+        }
+      }
+    }
+  ],
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verificationMethod": {
+            "const": "pr-head-and-date"
+          }
+        }
+      },
+      "then": {
+        "required": ["analysisDate"],
+        "properties": {
+          "analysisDate": {
+            "$ref": "#/$defs/timestamp"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "hotspots": {
+            "type": "null"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "sections": {
+            "type": "object",
+            "properties": {
+              "hotspots": {
+                "$ref": "#/$defs/unavailable"
+              }
+            }
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "sections": {
+            "type": "object",
+            "properties": {
+              "hotspots": {
+                "$ref": "#/$defs/complete"
+              }
+            }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "sha": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40,
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "branchName": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "pattern": "^[^\\s\\u0000-\\u001f\\u007f]+$"
+    },
+    "key": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[A-Za-z0-9_:-]+$"
+    },
+    "link": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^https://sonarcloud\\.io/project/(issues|security_hotspots)\\?[^\\s\\\\#]+$"
+    },
+    "filePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4096,
+      "pattern": "^(?!/|[A-Za-z]:|(?:[^/]+/)*\\.{1,2}(?:/|$))[^/\\\\\\u0000-\\u001f\\u007f]+(?:/[^/\\\\\\u0000-\\u001f\\u007f]+)*$"
+    },
+    "complete": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "complete"
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        }
+      },
+      "required": ["status", "total"]
+    },
+    "unavailable": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "const": "unavailable"
+        },
+        "reason": {
+          "const": "scope-not-verified"
+        }
+      },
+      "required": ["status", "reason"]
+    },
+    "qualityGate": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["OK", "WARN", "ERROR", "NONE"]
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/gatePeriod"
+          }
+        },
+        "ignoredConditions": {
+          "type": "boolean"
+        }
+      },
+      "required": ["status", "conditions"]
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": ["OK", "WARN", "ERROR", "NO_VALUE"]
+        },
+        "metricKey": {
+          "$ref": "#/$defs/metricKey"
+        },
+        "comparator": {
+          "type": "string",
+          "enum": ["GT", "LT", "EQ", "NE"]
+        },
+        "periodIndex": {
+          "$ref": "#/$defs/positiveInteger"
+        },
+        "errorThreshold": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "actualValue": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": ["status", "metricKey"]
+    },
+    "gatePeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "$ref": "#/$defs/positiveInteger"
+        },
+        "mode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "date": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "parameter": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": ["index"]
+    },
+    "measure": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "metric": {
+          "$ref": "#/$defs/metricKey"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "bestValue": {
+          "type": "boolean"
+        },
+        "periods": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/measurePeriod"
+          },
+          "minItems": 1
+        }
+      },
+      "required": ["metric"],
+      "anyOf": [
+        {
+          "properties": {
+            "value": true
+          },
+          "required": ["value"]
+        },
+        {
+          "properties": {
+            "periods": true
+          },
+          "required": ["periods"]
+        }
+      ]
+    },
+    "measurePeriod": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "$ref": "#/$defs/positiveInteger"
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "bestValue": {
+          "type": "boolean"
+        }
+      },
+      "required": ["index", "value"]
+    },
+    "impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "softwareQuality": {
+          "$ref": "#/$defs/label"
+        },
+        "severity": {
+          "$ref": "#/$defs/label"
+        }
+      },
+      "required": ["softwareQuality", "severity"]
+    },
+    "issue": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "component": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "status": {
+          "$ref": "#/$defs/label"
+        },
+        "resolution": {
+          "$ref": "#/$defs/label"
+        },
+        "filePath": {
+          "$ref": "#/$defs/filePath"
+        },
+        "line": {
+          "$ref": "#/$defs/positiveInteger"
+        },
+        "url": {
+          "$ref": "#/$defs/link"
+        },
+        "rule": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "type": {
+          "$ref": "#/$defs/label"
+        },
+        "severity": {
+          "$ref": "#/$defs/label"
+        },
+        "impacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/impact"
+          }
+        }
+      },
+      "required": ["key", "component", "message", "status"]
+    },
+    "hotspot": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/key"
+        },
+        "component": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16384
+        },
+        "status": {
+          "$ref": "#/$defs/label"
+        },
+        "resolution": {
+          "$ref": "#/$defs/label"
+        },
+        "filePath": {
+          "$ref": "#/$defs/filePath"
+        },
+        "line": {
+          "$ref": "#/$defs/positiveInteger"
+        },
+        "url": {
+          "$ref": "#/$defs/link"
+        },
+        "ruleKey": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "securityCategory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "vulnerabilityProbability": {
+          "$ref": "#/$defs/label"
+        }
+      },
+      "required": ["key", "component", "message", "status"]
+    },
+    "timestamp": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "format": "date-time"
+    },
+    "prNumber": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 16,
+      "pattern": "^[1-9][0-9]*$"
+    },
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256,
+      "pattern": "^[a-zA-Z0-9_-]+$"
+    },
+    "metricKey": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 128,
+      "pattern": "^[a-zA-Z0-9_]+$"
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[A-Z_]+$"
+    },
+    "positiveInteger": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 9007199254740991
+    }
+  }
+}

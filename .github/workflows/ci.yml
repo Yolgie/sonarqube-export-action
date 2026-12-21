@@ -26,3 +26,32 @@ jobs:
           node-version-file: .node-version
           package-manager-cache: false
       - run: node --test tests/prototype.test.mjs
+
+  contract:
+    name: Report contract (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts --no-audit
+      - name: Audit locked dependencies
+        if: runner.os == 'Linux'
+        run: npm audit --audit-level=moderate
+      - name: Set aside the committed bundle
+        if: runner.os == 'Linux'
+        run: mv dist "$RUNNER_TEMP/committed-dist"
+      - name: Check formatting, lint, compile, bundle and test
+        run: npm run check
+      - name: Compare rebuilt bundle with committed files
+        if: runner.os == 'Linux'
+        run: git diff --no-index --exit-code -- "$RUNNER_TEMP/committed-dist" dist
