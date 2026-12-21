@@ -64,6 +64,36 @@ Breaking changes in meaning require a new schema major.
 | `issues` and `hotspots` | Stable keys, rule or category, status, impacts, legacy type and severity where available, message, component, verified relative path and line when known |
 | Section metadata | Availability and totals for each collection. An unavailable section has no known count. An empty successful search has count zero. |
 
+### Interpreting version 1.0.0
+
+The [schema](../schema/sonar-results.schema.json) defines the allowlist.
+Timestamps use RFC 3339 with a timezone. The `commit` is the expected GitHub
+revision. For PRs, `shaSource` is `github.event.pull_request.head.sha` and
+`observedRevision` must match that head even when `checkoutSha` differs.
+For branches, `shaSource` is `github.sha` and the observed revision may be
+absent when Sonar only exposes the analysis ID.
+
+`verificationMethod` describes the evidence for the current scope.
+Use `analysis-id` for direct correlation or `pr-head-and-date` for the
+PR fallback, which requires `analysisDate`. The top-level `analysisId`
+identifies the exact gate in both cases. The validator can check the recorded
+evidence for consistency. The collector must still compare the live markers
+before and after reading the scope.
+
+`sections` records a status and row total for each complete collection.
+A default-branch report has a hotspot array, possibly empty. All other
+scopes use `hotspots: null` with status `unavailable`, reason
+`scope-not-verified` and no total. A hotspot metric may still be available
+from the scoped measures API. It does not prove that the legacy list is scoped.
+
+The bundled [validator](../src/report.ts) also checks project URL identity,
+matching revisions, unique keys, totals and default-branch hotspot semantics.
+Readers should select the matching schema version and enable date-time
+format checks. Choose a new major for incompatible changes, or a new minor
+for compatible optional fields. Strict validation rejects unrecognized fields.
+
+### Metrics and outputs
+
 Preserve coverage, duplication, bug, vulnerability, code smell and hotspot
 metrics where returned. Include modern quality counts, ratings and debt.
 Map overall `sqale_rating` to `new_maintainability_rating` and `sqale_index`

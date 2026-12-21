@@ -1,0 +1,35 @@
+{
+  "name": "sonarqube-export-action",
+  "version": "0.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": "24.x"
+  },
+  "packageManager": "npm@11.19.1",
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@rollup/plugin-commonjs": "29.1.2",
+    "@rollup/plugin-node-resolve": "16.1.0",
+    "@types/node": "24.19.5",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "eslint": "10.17.0",
+    "json-schema-to-typescript": "16.0.0",
+    "prettier": "3.10.3",
+    "rollup": "5.1.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.76.0"
+  },
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "typecheck": "npm run generate && tsc --noEmit",
+    "lint": "npm run generate && eslint . --max-warnings 0",
+    "format": "prettier --write \"**/*.{ts,mjs,json,yml}\"",
+    "format:check": "prettier --check \"**/*.{ts,mjs,json,yml}\"",
+    "build": "npm run generate && tsc && rollup --config --failAfterWarnings",
+    "test": "npm run build && node --test \"tests/**/*.test.mjs\"",
+    "check": "npm run format:check && npm run lint && npm test"
+  }
+}
